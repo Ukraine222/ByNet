@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bynet.io | Защищенная галерея</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-tertiary: #2d2d2d;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --accent: #4CAF50;
+            --error: #f44336;
+            --success: #4CAF50;
+            --warning: #ff9800;
+            --tag-algebra: #ff5722;
+            --tag-geometry: #e91e63;
+            --tag-biology: #9c27b0;
+            --tag-geography: #3f51b5;
+            --tag-ukr-mova: #2196f3;
+            --tag-ukr-lit: #00bcd4;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Анимации */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes checkmark {
+            0% { stroke-dashoffset: 50; }
+            100% { stroke-dashoffset: 0; }
+        }
+
+        @keyframes cross {
+            0% { stroke-dashoffset: 50; }
+            100% { stroke-dashoffset: 0; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        /* Страница авторизации */
+        .auth-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            animation: fadeIn 0.8s ease;
+        }
+
+        .logo {
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .logo-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+            color: var(--accent);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .logo-text {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, var(--accent), #64dd17);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .auth-form {
+            background-color: var(--bg-secondary);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 400px;
+            animation: scaleIn 0.5s ease;
+        }
+
+        .form-title {
+            font-family: 'Montserrat', sans-serif;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 22px;
+            color: var(--text-primary);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--bg-tertiary);
+            border-radius: 5px;
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .submit-btn:hover {
+            background-color: #3d8b40;
+        }
+
+        .submit-btn:disabled {
+            background-color: var(--bg-tertiary);
+            cursor: not-allowed;
+        }
+
+        .verification-result {
+            margin-top: 20px;
+            text-align: center;
+            min-height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .checkmark {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: block;
+            stroke-width: 3;
+            stroke: var(--success);
+            stroke-miterlimit: 10;
+            box-shadow: inset 0px 0px 0px var(--success);
+            animation: scaleIn 0.3s ease-in-out, checkmark 0.5s ease-in-out 0.4s forwards;
+        }
+
+        .cross {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: block;
+            stroke-width: 3;
+            stroke: var(--error);
+            stroke-miterlimit: 10;
+            animation: scaleIn 0.3s ease-in-out, cross 0.5s ease-in-out 0.4s forwards;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        /* Главная страница */
+        .gallery-container {
+            display: none;
+            min-height: 100vh;
+            background-color: var(--bg-primary);
+        }
+
+        .header {
+            background-color: var(--bg-secondary);
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-container {
+            flex: 1;
+            max-width: 400px;
+            margin: 0 20px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border: 1px solid var(--bg-tertiary);
+            border-radius: 20px;
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .upload-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            animation: pulse 2s infinite;
+        }
+
+        .upload-btn:hover {
+            background-color: #3d8b40;
+            animation: none;
+        }
+
+        .gallery-content {
+            padding: 30px 0;
+        }
+
+        .upload-section {
+            background-color: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .upload-section.visible {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        .upload-form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .file-input-container {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .file-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px dashed var(--bg-tertiary);
+            border-radius: 5px;
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .file-input:hover {
+            border-color: var(--accent);
+        }
+
+        .file-input-multiple {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-list {
+            margin-bottom: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            background-color: var(--bg-tertiary);
+            border-radius: 4px;
+            margin-bottom: 5px;
+        }
+
+        .file-item-name {
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 70%;
+        }
+
+        .file-item-remove {
+            background: none;
+            border: none;
+            color: var(--error);
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .caption-input {
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid var(--bg-tertiary);
+            border-radius: 5px;
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .tag-select {
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid var(--bg-tertiary);
+            border-radius: 5px;
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .upload-form button {
+            align-self: flex-end;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .gallery-item {
+            background-color: var(--bg-secondary);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .collage-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 2px;
+            height: 200px;
+        }
+
+        .collage-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .collage-more {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .gallery-info {
+            padding: 15px;
+        }
+
+        .gallery-caption {
+            font-size: 16px;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .gallery-date {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-right: 5px;
+        }
+
+        .tag-algebra { background-color: var(--tag-algebra); }
+        .tag-geometry { background-color: var(--tag-geometry); }
+        .tag-biology { background-color: var(--tag-biology); }
+        .tag-geography { background-color: var(--tag-geography); }
+        .tag-ukr-mova { background-color: var(--tag-ukr-mova); }
+        .tag-ukr-lit { background-color: var(--tag-ukr-lit); }
+
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: var(--error);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 10;
+        }
+
+        .gallery-item:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .empty-gallery {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+            grid-column: 1 / -1;
+        }
+
+        /* Фильтры тегов */
+        .tag-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tag-filter {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .tag-filter:hover {
+            transform: translateY(-2px);
+        }
+
+        .tag-filter.active {
+            border-color: white;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Модальное окно просмотра фото */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+
+        .modal-img {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+            border-radius: 5px;
+        }
+
+        .modal-info {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .modal-caption {
+            font-size: 18px;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .modal-date {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .modal-tags {
+            margin-bottom: 10px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+        }
+
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            transform: translateY(-50%);
+            padding: 0 20px;
+        }
+
+        .nav-btn {
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+
+        .nav-btn:hover {
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        /* Галерея внутри модального окна */
+        .modal-gallery {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 10px 0;
+            margin-top: 15px;
+        }
+
+        .modal-gallery-item {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+
+        .modal-gallery-item.active {
+            opacity: 1;
+            border: 2px solid var(--accent);
+        }
+
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            z-index: 1000;
+            animation: slideIn 0.5s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .notification.success {
+            background-color: var(--success);
+        }
+
+        .notification.error {
+            background-color: var(--error);
+        }
+
+        .notification-icon {
+            margin-right: 10px;
+        }
+
+        /* Адаптивность для мобильных устройств */
+        @media (max-width: 768px) {
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 15px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-container {
+                max-width: 100%;
+                margin: 15px 0;
+            }
+            
+            .logo-text {
+                font-size: 24px;
+            }
+            
+            .upload-btn {
+                margin-top: 15px;
+                width: 100%;
+            }
+            
+            .tag-filters {
+                overflow-x: auto;
+                padding-bottom: 10px;
+            }
+            
+            .modal-nav {
+                padding: 0 10px;
+            }
+            
+            .nav-btn {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .collage-container {
+                height: 150px;
+            }
+            
+            .delete-btn {
+                opacity: 1;
+                width: 25px;
+                height: 25px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-form {
+                padding: 20px;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-info {
+                font-size: 14px;
+            }
+            
+            .modal-gallery {
+                gap: 5px;
+            }
+            
+            .modal-gallery-item {
+                width: 60px;
+                height: 60px;
+            }
+        }
+
+        /* Оптимизация анимаций */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Страница авторизации -->
+    <div class="auth-container" id="authContainer">
+        <div class="logo">
+            <div class="logo-icon">🔒</div>
+            <div class="logo-text">Bynet.io</div>
+        </div>
+        <div class="auth-form">
+            <h2 class="form-title">Введите ключ доступа</h2>
+            <div class="input-group">
+                <label for="accessKey">Ключ доступа</label>
+                <input type="text" id="accessKey" placeholder="Введите ваш ключ">
+            </div>
+            <button class="submit-btn" id="submitKey">Проверить ключ</button>
+            <div class="verification-result" id="verificationResult"></div>
+        </div>
+    </div>
+
+    <!-- Главная страница с галереей -->
+    <div class="gallery-container" id="galleryContainer">
+        <header class="header">
+            <div class="container header-content">
+                <div class="logo">
+                    <div class="logo-text">Bynet.io</div>
+                </div>
+                <div class="search-container">
+                    <div class="search-icon">🔍</div>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Поиск по названиям или тегам...">
+                </div>
+                <button class="upload-btn" id="uploadBtn">Добавить фото</button>
+            </div>
+        </header>
+
+        <main class="container gallery-content">
+            <section class="upload-section" id="uploadSection">
+                <form class="upload-form" id="uploadForm">
+                    <div class="file-input-container">
+                        <div class="file-input">Выберите файлы (до 10)</div>
+                        <input type="file" class="file-input-multiple" id="fileInput" accept="image/*" multiple>
+                    </div>
+                    
+                    <div class="file-list" id="fileList"></div>
+                    
+                    <input type="text" class="caption-input" id="captionInput" placeholder="Название фото" required>
+                    <select class="tag-select" id="tagSelect" required>
+                        <option value="" disabled selected>Выберите тег</option>
+                        <option value="algebra">Алгебра</option>
+                        <option value="geometry">Геометрия</option>
+                        <option value="biology">Биология</option>
+                        <option value="geography">География</option>
+                        <option value="ukr-mova">Укр. Мова</option>
+                        <option value="ukr-lit">Укр. Літ</option>
+                    </select>
+                    <button type="submit" class="submit-btn">Загрузить</button>
+                </form>
+            </section>
+
+            <div class="tag-filters" id="tagFilters">
+                <div class="tag-filter tag-algebra active" data-tag="all">Все теги</div>
+                <div class="tag-filter tag-algebra" data-tag="algebra">Алгебра</div>
+                <div class="tag-filter tag-geometry" data-tag="geometry">Геометрия</div>
+                <div class="tag-filter tag-biology" data-tag="biology">Биология</div>
+                <div class="tag-filter tag-geography" data-tag="geography">География</div>
+                <div class="tag-filter tag-ukr-mova" data-tag="ukr-mova">Укр. Мова</div>
+                <div class="tag-filter tag-ukr-lit" data-tag="ukr-lit">Укр. Літ</div>
+            </div>
+
+            <div class="gallery-grid" id="galleryGrid">
+                <div class="empty-gallery" id="emptyGallery">
+                    <p>Галерея пуста. Добавьте первое фото!</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Модальное окно просмотра фото -->
+    <div class="modal" id="imageModal">
+        <span class="modal-close" id="modalClose">&times;</span>
+        <div class="modal-nav">
+            <button class="nav-btn" id="prevBtn">&#10094;</button>
+            <button class="nav-btn" id="nextBtn">&#10095;</button>
+        </div>
+        <div class="modal-content">
+            <img class="modal-img" id="modalImage" src="" alt="">
+            <div class="modal-info">
+                <div class="modal-caption" id="modalCaption"></div>
+                <div class="modal-date" id="modalDate"></div>
+                <div class="modal-tags" id="modalTags"></div>
+            </div>
+            <div class="modal-gallery" id="modalGallery"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Элементы DOM
+            const authContainer = document.getElementById('authContainer');
+            const galleryContainer = document.getElementById('galleryContainer');
+            const accessKeyInput = document.getElementById('accessKey');
+            const submitKeyBtn = document.getElementById('submitKey');
+            const verificationResult = document.getElementById('verificationResult');
+            const uploadBtn = document.getElementById('uploadBtn');
+            const uploadSection = document.getElementById('uploadSection');
+            const uploadForm = document.getElementById('uploadForm');
+            const fileInput = document.getElementById('fileInput');
+            const fileList = document.getElementById('fileList');
+            const captionInput = document.getElementById('captionInput');
+            const tagSelect = document.getElementById('tagSelect');
+            const galleryGrid = document.getElementById('galleryGrid');
+            const emptyGallery = document.getElementById('emptyGallery');
+            const searchInput = document.getElementById('searchInput');
+            const tagFilters = document.getElementById('tagFilters');
+            const imageModal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+            const modalCaption = document.getElementById('modalCaption');
+            const modalDate = document.getElementById('modalDate');
+            const modalTags = document.getElementById('modalTags');
+            const modalGallery = document.getElementById('modalGallery');
+            const modalClose = document.getElementById('modalClose');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            // Состояние приложения
+            let isCreator = false;
+            let currentImages = [];
+            let filteredImages = [];
+            let currentImageIndex = 0;
+            let currentFilter = 'all';
+            let selectedFiles = [];
+
+            // Генерация 250 вымышленных ключей (10 символов каждый)
+            const generateKeys = () => {
+                const keys = [];
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+                
+                for (let i = 0; i < 250; i++) {
+                    let key = '';
+                    for (let j = 0; j < 10; j++) {
+                        key += chars.charAt(Math.floor(Math.random() * chars.length));
+                    }
+                    keys.push(key);
+                }
+                
+                return keys;
+            };
+
+            const validKeys = generateKeys();
+            const usedKeys = new Set();
+
+            // Форматирование даты
+            const formatDate = (timestamp) => {
+                const date = new Date(timestamp);
+                const day = date.getDate().toString().padStart(2, '0');
+                const month = (date.getMonth() + 1).toString().padStart(2, '0');
+                const year = date.getFullYear();
+                const hours = date.getHours().toString().padStart(2, '0');
+                const minutes = date.getMinutes().toString().padStart(2, '0');
+                
+                return `${day}.${month}.${year} в ${hours}:${minutes}`;
+            };
+
+            // Показать уведомление
+            const showNotification = (message, type = 'success') => {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.innerHTML = `
+                    <span class="notification-icon">${type === 'success' ? '✓' : '✗'}</span>
+                    <span>${message}</span>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            };
+
+            // Проверка, является ли устройство создателем
+            const checkIfCreator = () => {
+                const creatorKey = localStorage.getItem('creatorKey');
+                return creatorKey === 'greenadmin';
+            };
+
+            // Проверка, действителен ли ключ
+            const isValidKey = (key) => {
+                if (key === 'greenadmin') {
+                    localStorage.setItem('creatorKey', key);
+                    return true;
+                }
+                
+                if (usedKeys.has(key)) return false;
+                
+                const isValid = validKeys.includes(key);
+                if (isValid) {
+                    usedKeys.add(key);
+                    // Сохраняем использованный ключ с временной меткой
+                    const usedKeysData = JSON.parse(localStorage.getItem('usedKeys') || '{}');
+                    usedKeysData[key] = Date.now();
+                    localStorage.setItem('usedKeys', JSON.stringify(usedKeysData));
+                }
+                
+                return isValid;
+            };
+
+            // Очистка устаревших ключей (старше 24 часов)
+            const cleanupOldKeys = () => {
+                const usedKeysData = JSON.parse(localStorage.getItem('usedKeys') || '{}');
+                const now = Date.now();
+                const twentyFourHours = 24 * 60 * 60 * 1000;
+                
+                for (const key in usedKeysData) {
+                    if (now - usedKeysData[key] > twentyFourHours) {
+                        delete usedKeysData[key];
+                        usedKeys.delete(key);
+                    }
+                }
+                
+                localStorage.setItem('usedKeys', JSON.stringify(usedKeysData));
+            };
+
+            // Загрузка изображений из localStorage
+            const loadImages = () => {
+                const images = JSON.parse(localStorage.getItem('galleryImages') || '[]');
+                currentImages = images;
+                applyFilters();
+            };
+
+            // Сохранение изображений в localStorage
+            const saveImages = (images) => {
+                localStorage.setItem('galleryImages', JSON.stringify(images));
+            };
+
+            // Применение фильтров
+            const applyFilters = () => {
+                const searchQuery = searchInput.value.toLowerCase();
+                
+                filteredImages = currentImages.filter(image => {
+                    const matchesSearch = image.caption.toLowerCase().includes(searchQuery) || 
+                                         image.tag.toLowerCase().includes(searchQuery);
+                    const matchesFilter = currentFilter === 'all' || image.tag === currentFilter;
+                    
+                    return matchesSearch && matchesFilter;
+                });
+                
+                renderGallery();
+            };
+
+            // Отображение галереи
+            const renderGallery = () => {
+                if (filteredImages.length === 0) {
+                    emptyGallery.style.display = 'block';
+                    galleryGrid.innerHTML = '';
+                    galleryGrid.appendChild(emptyGallery);
+                    return;
+                }
+                
+                emptyGallery.style.display = 'none';
+                galleryGrid.innerHTML = '';
+                
+                filteredImages.forEach((image, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'gallery-item';
+                    
+                    // Создаем коллаж для множественных изображений
+                    let collageHTML = '';
+                    if (image.urls.length === 1) {
+                        collageHTML = `<img src="${image.urls[0]}" alt="${image.caption}" class="gallery-img" style="height: 200px; object-fit: cover;">`;
+                    } else {
+                        collageHTML = '<div class="collage-container">';
+                        for (let i = 0; i < Math.min(4, image.urls.length); i++) {
+                            collageHTML += `<img src="${image.urls[i]}" alt="${image.caption}" class="collage-img">`;
+                        }
+                        collageHTML += '</div>';
+                        
+                        if (image.urls.length > 4) {
+                            collageHTML += `<div class="collage-more">+${image.urls.length - 4}</div>`;
+                        }
+                    }
+                    
+                    item.innerHTML = `
+                        ${collageHTML}
+                        <div class="gallery-info">
+                            <div class="gallery-caption">${image.caption}</div>
+                            <div class="gallery-date">${formatDate(image.timestamp)}</div>
+                            <span class="tag tag-${image.tag}">${getTagName(image.tag)}</span>
+                        </div>
+                    `;
+                    
+                    // Добавляем кнопку удаления только для создателя
+                    if (isCreator) {
+                        const deleteBtn = document.createElement('button');
+                        deleteBtn.className = 'delete-btn';
+                        deleteBtn.innerHTML = '×';
+                        deleteBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            deleteImage(index);
+                        });
+                        item.appendChild(deleteBtn);
+                    }
+                    
+                    item.addEventListener('click', () => openModal(index));
+                    galleryGrid.appendChild(item);
+                });
+            };
+
+            // Удаление изображения
+            const deleteImage = (index) => {
+                if (!isCreator) return;
+                
+                if (confirm('Вы уверены, что хотите удалить это изображение?')) {
+                    const imageId = filteredImages[index].id;
+                    
+                    // Удаляем из текущего отображения
+                    filteredImages.splice(index, 1);
+                    
+                    // Удаляем из основного массива
+                    const mainIndex = currentImages.findIndex(img => img.id === imageId);
+                    if (mainIndex !== -1) {
+                        currentImages.splice(mainIndex, 1);
+                    }
+                    
+                    // Сохраняем изменения
+                    saveImages(currentImages);
+                    renderGallery();
+                    
+                    showNotification('Изображение удалено');
+                }
+            };
+
+            // Получение имени тега по его значению
+            const getTagName = (tagValue) => {
+                const tagNames = {
+                    'algebra': 'Алгебра',
+                    'geometry': 'Геометрия',
+                    'biology': 'Биология',
+                    'geography': 'География',
+                    'ukr-mova': 'Укр. Мова',
+                    'ukr-lit': 'Укр. Літ'
+                };
+                
+                return tagNames[tagValue] || tagValue;
+            };
+
+            // Открытие модального окна с изображением
+            const openModal = (index) => {
+                currentImageIndex = index;
+                const image = filteredImages[index];
+                modalImage.src = image.urls[0];
+                modalCaption.textContent = image.caption;
+                modalDate.textContent = formatDate(image.timestamp);
+                
+                // Отображаем теги
+                modalTags.innerHTML = `
+                    <span class="tag tag-${image.tag}">${getTagName(image.tag)}</span>
+                `;
+                
+                // Создаем галерею для навигации, если изображений несколько
+                modalGallery.innerHTML = '';
+                if (image.urls.length > 1) {
+                    image.urls.forEach((url, i) => {
+                        const thumb = document.createElement('img');
+                        thumb.src = url;
+                        thumb.className = `modal-gallery-item ${i === 0 ? 'active' : ''}`;
+                        thumb.addEventListener('click', () => {
+                            modalImage.src = url;
+                            document.querySelectorAll('.modal-gallery-item').forEach(item => {
+                                item.classList.remove('active');
+                            });
+                            thumb.classList.add('active');
+                        });
+                        modalGallery.appendChild(thumb);
+                    });
+                }
+                
+                imageModal.style.display = 'flex';
+            };
+
+            // Закрытие модального окна
+            const closeModal = () => {
+                imageModal.style.display = 'none';
+            };
+
+            // Переход к следующему изображению
+            const nextImage = () => {
+                currentImageIndex = (currentImageIndex + 1) % filteredImages.length;
+                const image = filteredImages[currentImageIndex];
+                modalImage.src = image.urls[0];
+                modalCaption.textContent = image.caption;
+                modalDate.textContent = formatDate(image.timestamp);
+                modalTags.innerHTML = `
+                    <span class="tag tag-${image.tag}">${getTagName(image.tag)}</span>
+                `;
+                
+                // Обновляем галерею миниатюр
+                updateModalGallery();
+            };
+
+            // Переход к предыдущему изображению
+            const prevImage = () => {
+                currentImageIndex = (currentImageIndex - 1 + filteredImages.length) % filteredImages.length;
+                const image = filteredImages[currentImageIndex];
+                modalImage.src = image.urls[0];
+                modalCaption.textContent = image.caption;
+                modalDate.textContent = formatDate(image.timestamp);
+                modalTags.innerHTML = `
+                    <span class="tag tag-${image.tag}">${getTagName(image.tag)}</span>
+                `;
+                
+                // Обновляем галерею миниатюр
+                updateModalGallery();
+            };
+
+            // Обновление галереи миниатюр в модальном окне
+            const updateModalGallery = () => {
+                const image = filteredImages[currentImageIndex];
+                modalGallery.innerHTML = '';
+                
+                if (image.urls.length > 1) {
+                    image.urls.forEach((url, i) => {
+                        const thumb = document.createElement('img');
+                        thumb.src = url;
+                        thumb.className = `modal-gallery-item ${i === 0 ? 'active' : ''}`;
+                        thumb.addEventListener('click', () => {
+                            modalImage.src = url;
+                            document.querySelectorAll('.modal-gallery-item').forEach(item => {
+                                item.classList.remove('active');
+                            });
+                            thumb.classList.add('active');
+                        });
+                        modalGallery.appendChild(thumb);
+                    });
+                }
+            };
+
+            // Обработка выбора файлов
+            fileInput.addEventListener('change', (e) => {
+                const files = Array.from(e.target.files);
+                
+                // Проверяем ограничение в 10 файлов
+                if (files.length > 10) {
+                    showNotification('Можно загрузить не более 10 файлов', 'error');
+                    e.target.value = '';
+                    return;
+                }
+                
+                selectedFiles = files;
+                updateFileList();
+            });
+
+            // Обновление списка выбранных файлов
+            const updateFileList = () => {
+                fileList.innerHTML = '';
+                
+                if (selectedFiles.length === 0) {
+                    return;
+                }
+                
+                selectedFiles.forEach((file, index) => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    fileItem.innerHTML = `
+                        <div class="file-item-name">${file.name}</div>
+                        <button class="file-item-remove" data-index="${index}">×</button>
+                    `;
+                    fileList.appendChild(fileItem);
+                });
+                
+                // Добавляем обработчики для кнопок удаления
+                document.querySelectorAll('.file-item-remove').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const index = parseInt(e.target.dataset.index);
+                        selectedFiles.splice(index, 1);
+                        updateFileList();
+                    });
+                });
+            };
+
+            // Обработка отправки формы авторизации
+            submitKeyBtn.addEventListener('click', () => {
+                const key = accessKeyInput.value.trim();
+                
+                if (!key) {
+                    verificationResult.innerHTML = '<div style="color: var(--warning)">Введите ключ доступа</div>';
+                    return;
+                }
+                
+                verificationResult.innerHTML = '<div class="loading-spinner"></div>';
+                
+                // Имитация проверки ключа на сервере
+                setTimeout(() => {
+                    if (isValidKey(key)) {
+                        if (key === 'greenadmin') {
+                            isCreator = true;
+                        }
+                        
+                        verificationResult.innerHTML = `
+                            <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                                <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
+                                <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                            </svg>
+                        `;
+                        
+                        setTimeout(() => {
+                            authContainer.style.display = 'none';
+                            galleryContainer.style.display = 'block';
+                            loadImages();
+                            
+                            if (isCreator) {
+                                uploadBtn.style.display = 'block';
+                            } else {
+                                uploadBtn.style.display = 'none';
+                            }
+                        }, 1000);
+                    } else {
+                        verificationResult.innerHTML = `
+                            <svg class="cross" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                                <circle class="cross__circle" cx="26" cy="26" r="25" fill="none"/>
+                                <path class="cross__cross" fill="none" d="M16 16 36 36 M36 16 16 36"/>
+                            </svg>
+                            <div style="margin-top: 10px; color: var(--error)">Неверный ключ доступа</div>
+                        `;
+                    }
+                }, 1500);
+            });
+
+            // Обработка нажатия кнопки добавления фото
+            uploadBtn.addEventListener('click', () => {
+                if (!isCreator) {
+                    showNotification('Только создатель может добавлять фото', 'error');
+                    return;
+                }
+                
+                uploadSection.classList.toggle('visible');
+            });
+
+            // Обработка отправки формы загрузки фото
+            uploadForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                if (!isCreator) {
+                    showNotification('Только создатель может добавлять фото', 'error');
+                    return;
+                }
+                
+                const caption = captionInput.value.trim();
+                const tag = tagSelect.value;
+                
+                if (selectedFiles.length === 0 || !caption || !tag) {
+                    showNotification('Заполните все поля и выберите файлы', 'error');
+                    return;
+                }
+                
+                // Читаем все выбранные файлы
+                const readers = [];
+                const urls = [];
+                
+                selectedFiles.forEach(file => {
+                    const reader = new FileReader();
+                    readers.push(new Promise(resolve => {
+                        reader.onload = (e) => {
+                            urls.push(e.target.result);
+                            resolve();
+                        };
+                    }));
+                    reader.readAsDataURL(file);
+                });
+                
+                // Когда все файлы прочитаны, сохраняем
+                Promise.all(readers).then(() => {
+                    const imageData = {
+                        id: Date.now().toString(),
+                        urls: urls,
+                        caption: caption,
+                        tag: tag,
+                        timestamp: Date.now()
+                    };
+                    
+                    currentImages.unshift(imageData);
+                    saveImages(currentImages);
+                    applyFilters();
+                    
+                    // Сброс формы
+                    uploadForm.reset();
+                    selectedFiles = [];
+                    updateFileList();
+                    uploadSection.classList.remove('visible');
+                    
+                    showNotification(`Загружено ${urls.length} фото!`);
+                });
+            });
+
+            // Обработка поиска
+            searchInput.addEventListener('input', applyFilters);
+
+            // Обработка фильтров по тегам
+            tagFilters.addEventListener('click', (e) => {
+                if (e.target.classList.contains('tag-filter')) {
+                    const tag = e.target.dataset.tag;
+                    
+                    // Активируем выбранный фильтр
+                    document.querySelectorAll('.tag-filter').forEach(filter => {
+                        filter.classList.remove('active');
+                    });
+                    e.target.classList.add('active');
+                    
+                    currentFilter = tag;
+                    applyFilters();
+                }
+            });
+
+            // Обработка модального окна
+            modalClose.addEventListener('click', closeModal);
+            nextBtn.addEventListener('click', nextImage);
+            prevBtn.addEventListener('click', prevImage);
+            
+            // Закрытие модального окна при клике outside content
+            imageModal.addEventListener('click', (e) => {
+                if (e.target === imageModal) {
+                    closeModal();
+                }
+            });
+
+            // Обработка навигации клавиатурой в модальном окне
+            document.addEventListener('keydown', (e) => {
+                if (imageModal.style.display === 'flex') {
+                    if (e.key === 'Escape') closeModal();
+                    if (e.key === 'ArrowRight') nextImage();
+                    if (e.key === 'ArrowLeft') prevImage();
+                }
+            });
+
+            // Инициализация при загрузке
+            cleanupOldKeys();
+            
+            // Загрузка использованных ключей
+            const usedKeysData = JSON.parse(localStorage.getItem('usedKeys') || '{}');
+            for (const key in usedKeysData) {
+                usedKeys.add(key);
+            }
+            
+            // Проверка, является ли устройство создателем
+            if (checkIfCreator()) {
+                authContainer.style.display = 'none';
+                galleryContainer.style.display = 'block';
+                isCreator = true;
+                uploadBtn.style.display = 'block';
+                loadImages();
+            }
+        });
+    </script>
+</body>
+</html>
