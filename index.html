@@ -52,7 +52,7 @@
 
         @keyframes spin {
             0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            to { transform: rotate(360deg); }
         }
 
         @keyframes scaleIn {
@@ -62,18 +62,18 @@
 
         @keyframes checkmark {
             0% { stroke-dashoffset: 50; }
-            100% { stroke-dashoffset: 0; }
+            to { stroke-dashoffset: 0; }
         }
 
         @keyframes cross {
             0% { stroke-dashoffset: 50; }
-            100% { stroke-dashoffset: 0; }
+            to { stroke-dashoffset: 0; }
         }
 
         @keyframes pulse {
             0% { transform: scale(1); }
             50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
+            to { transform: scale(1); }
         }
 
         @keyframes slideIn {
@@ -84,11 +84,11 @@
         @keyframes float {
             0% { transform: translateY(0px); }
             50% { transform: translateY(-10px); }
-            100% { transform: translateY(0px); }
+            to { transform: translateY(0px); }
         }
 
         @keyframes shake {
-            0%, 100% { transform: translateX(0); }
+            0%, to { transform: translateX(0); }
             10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
             20%, 40%, 60%, 80% { transform: translateX(5px); }
         }
@@ -461,6 +461,7 @@
 
         .gallery-info {
             padding: 15px;
+            position: relative;
         }
 
         .gallery-caption {
@@ -671,6 +672,7 @@
             animation: slideIn 0.5s ease;
             display: flex;
             align-items: center;
+            max-width: 350px;
         }
 
         .notification.success {
@@ -948,12 +950,8 @@
                 "4637281950", "2918364750", "6374918250", "1849263750", "5728391640",
                 "3918274560", "8294657310", "4638192750", "2918463750", "6372918450",
                 "1829374650", "5748192630", "3928174650", "8192736450", "4637281950",
-                "2918364750", "6374918250", "1849263750", "5728391640", "3918274560",
-                "8294657310", "4638192750", "2918463750", "6372918450", "1829374650",
-                "5748192630", "3928174650", "8192736450", "4637281950", "2918364750"
+                "2918364750"
             ];
-            
-            const usedKeys = new Set();
 
             // Форматирование даты
             const formatDate = (timestamp) => {
@@ -996,11 +994,20 @@
                     return true;
                 }
                 
-                if (usedKeys.has(key)) return false;
+                // Проверяем, использовался ли уже ключ
+                const usedKeysData = JSON.parse(localStorage.getItem('usedKeys') || '{}');
+                if (usedKeysData[key]) {
+                    // Проверяем, не истекло ли время действия ключа (24 часа)
+                    const now = Date.now();
+                    const twentyFourHours = 24 * 60 * 60 * 1000;
+                    if (now - usedKeysData[key] < twentyFourHours) {
+                        return false; // Ключ уже использовался и еще действителен
+                    }
+                }
                 
+                // Проверяем, есть ли ключ в списке validKeys
                 const isValid = validKeys.includes(key);
                 if (isValid) {
-                    usedKeys.add(key);
                     // Сохраняем использованный ключ с временной меткой
                     const usedKeysData = JSON.parse(localStorage.getItem('usedKeys') || '{}');
                     usedKeysData[key] = Date.now();
@@ -1019,7 +1026,6 @@
                 for (const key in usedKeysData) {
                     if (now - usedKeysData[key] > twentyFourHours) {
                         delete usedKeysData[key];
-                        usedKeys.delete(key);
                     }
                 }
                 
@@ -1129,7 +1135,7 @@
                     
                     // Сохраняем изменения
                     saveImages(currentImages);
-                    renderGallery();
+                    applyFilters();
                     
                     showNotification('Изображение удалено');
                 }
@@ -1439,12 +1445,6 @@
 
             // Инициализация при загрузке
             cleanupOldKeys();
-            
-            // Загрузка использованных ключей
-            const usedKeysData = JSON.parse(localStorage.getItem('usedKeys') || '{}');
-            for (const key in usedKeysData) {
-                usedKeys.add(key);
-            }
             
             // Проверка, является ли устройство создателем
             if (checkIfCreator()) {
